@@ -210,7 +210,7 @@ class KeywordProcessor(object):
                 Set of characters that will be considered as part of word.
 
         """
-        self.non_word_boundaries = non_word_boundaries
+        pass
 
     def add_non_word_boundary(self, character):
         """add a character that will be considered as part of word.
@@ -220,7 +220,7 @@ class KeywordProcessor(object):
                 Character that will be considered as part of word.
 
         """
-        self.non_word_boundaries.add(character)
+        pass
 
     def add_keyword(self, keyword, clean_name=None):
         """To add one or more keywords to the dictionary
@@ -245,7 +245,7 @@ class KeywordProcessor(object):
             >>> keyword_processor.add_keyword('Big Apple')
             >>> # This case 'Big Apple' will return 'Big Apple'
         """
-        return self.__setitem__(keyword, clean_name)
+        pass
 
     def remove_keyword(self, keyword):
         """To remove one or more keywords from the dictionary
@@ -268,7 +268,7 @@ class KeywordProcessor(object):
             >>> # Returns False
 
         """
-        return self.__delitem__(keyword)
+        pass
 
     def get_keyword(self, word):
         """if word is present in keyword_trie_dict return the clean name for it.
@@ -286,7 +286,7 @@ class KeywordProcessor(object):
             >>> keyword_processor.get('Big Apple')
             >>> # New York
         """
-        return self.__getitem__(word)
+        pass
 
     def add_keyword_from_file(self, keyword_file, encoding="utf-8"):
         """To add keywords from a file
@@ -315,16 +315,7 @@ class KeywordProcessor(object):
             IOError: If `keyword_file` path is not valid
 
         """
-        if not os.path.isfile(keyword_file):
-            raise IOError("Invalid file path {}".format(keyword_file))
-        with io.open(keyword_file, encoding=encoding) as f:
-            for line in f:
-                if '=>' in line:
-                    keyword, clean_name = line.split('=>')
-                    self.add_keyword(keyword, clean_name.strip())
-                else:
-                    keyword = line.strip()
-                    self.add_keyword(keyword)
+        pass
 
     def add_keywords_from_dict(self, keyword_dict):
         """To add keywords from a dictionary
@@ -343,12 +334,7 @@ class KeywordProcessor(object):
             AttributeError: If value for a key in `keyword_dict` is not a list.
 
         """
-        for clean_name, keywords in keyword_dict.items():
-            if not isinstance(keywords, list):
-                raise AttributeError("Value of key {} should be a list".format(clean_name))
-
-            for keyword in keywords:
-                self.add_keyword(keyword, clean_name)
+        pass
 
     def remove_keywords_from_dict(self, keyword_dict):
         """To remove keywords from a dictionary
@@ -367,12 +353,7 @@ class KeywordProcessor(object):
             AttributeError: If value for a key in `keyword_dict` is not a list.
 
         """
-        for clean_name, keywords in keyword_dict.items():
-            if not isinstance(keywords, list):
-                raise AttributeError("Value of key {} should be a list".format(clean_name))
-
-            for keyword in keywords:
-                self.remove_keyword(keyword)
+        pass
 
     def add_keywords_from_list(self, keyword_list):
         """To add keywords from a list
@@ -386,11 +367,7 @@ class KeywordProcessor(object):
             AttributeError: If `keyword_list` is not a list.
 
         """
-        if not isinstance(keyword_list, list):
-            raise AttributeError("keyword_list should be a list")
-
-        for keyword in keyword_list:
-            self.add_keyword(keyword)
+        pass
 
     def remove_keywords_from_list(self, keyword_list):
         """To remove keywords present in list
@@ -404,11 +381,7 @@ class KeywordProcessor(object):
             AttributeError: If `keyword_list` is not a list.
 
         """
-        if not isinstance(keyword_list, list):
-                raise AttributeError("keyword_list should be a list")
-
-        for keyword in keyword_list:
-            self.remove_keyword(keyword)
+        pass
 
     def get_all_keywords(self, term_so_far='', current_dict=None):
         """Recursively builds a dictionary of keywords present in the dictionary
@@ -433,19 +406,7 @@ class KeywordProcessor(object):
             >>> {'j2ee': 'Java', 'python': 'Python'}
             >>> # NOTE: for case_insensitive all keys will be lowercased.
         """
-        terms_present = {}
-        if not term_so_far:
-            term_so_far = ''
-        if current_dict is None:
-            current_dict = self.keyword_trie_dict
-        for key in current_dict:
-            if key == '_keyword_':
-                terms_present[term_so_far] = current_dict[key]
-            else:
-                sub_values = self.get_all_keywords(term_so_far + key, current_dict[key])
-                for key in sub_values:
-                    terms_present[key] = sub_values[key]
-        return terms_present
+        pass
 
     def extract_keywords(self, sentence, span_info=False, max_cost=0):
         """Searches in the string for all keywords present in corpus.
@@ -471,115 +432,7 @@ class KeywordProcessor(object):
             >>> keywords_found
             >>> ['New York', 'Bay Area']
         """
-        keywords_extracted = []
-        if not sentence:
-            # if sentence is empty or none just return empty list
-            return keywords_extracted
-        if not self.case_sensitive:
-            sentence = sentence.lower()
-        current_dict = self.keyword_trie_dict
-        sequence_start_pos = 0
-        sequence_end_pos = 0
-        reset_current_dict = False
-        idx = 0
-        sentence_len = len(sentence)
-        curr_cost = max_cost
-        while idx < sentence_len:
-            char = sentence[idx]
-            # when we reach a character that might denote word end
-            if char not in self.non_word_boundaries:
-
-                # if end is present in current_dict
-                if self._keyword in current_dict or char in current_dict:
-                    # update longest sequence found
-                    sequence_found = None
-                    longest_sequence_found = None
-                    is_longer_seq_found = False
-                    if self._keyword in current_dict:
-                        sequence_found = current_dict[self._keyword]
-                        longest_sequence_found = current_dict[self._keyword]
-                        sequence_end_pos = idx
-
-                    # re look for longest_sequence from this position
-                    if char in current_dict:
-                        current_dict_continued = current_dict[char]
-
-                        idy = idx + 1
-                        while idy < sentence_len:
-                            inner_char = sentence[idy]
-                            if inner_char not in self.non_word_boundaries and self._keyword in current_dict_continued:
-                                # update longest sequence found
-                                longest_sequence_found = current_dict_continued[self._keyword]
-                                sequence_end_pos = idy
-                                is_longer_seq_found = True
-                            if inner_char in current_dict_continued:
-                                current_dict_continued = current_dict_continued[inner_char]
-                            elif curr_cost > 0:
-                                next_word = self.get_next_word(sentence[idy:])
-                                current_dict_continued, cost, _ = next(
-                                    self.levensthein(next_word, max_cost=curr_cost, start_node=current_dict_continued),
-                                    ({}, 0, 0),
-                                ) # current_dict_continued to empty dict by default, so next iteration goes to a `break`
-                                curr_cost -= cost
-                                idy += len(next_word) - 1
-                                if not current_dict_continued:
-                                    break
-                            else:
-                                break
-                            idy += 1
-                        else:
-                            # end of sentence reached.
-                            if self._keyword in current_dict_continued:
-                                # update longest sequence found
-                                longest_sequence_found = current_dict_continued[self._keyword]
-                                sequence_end_pos = idy
-                                is_longer_seq_found = True
-                        if is_longer_seq_found:
-                            idx = sequence_end_pos
-                    current_dict = self.keyword_trie_dict
-                    if longest_sequence_found:
-                        keywords_extracted.append((longest_sequence_found, sequence_start_pos, idx))
-                        curr_cost = max_cost
-                    reset_current_dict = True
-                else:
-                    # we reset current_dict
-                    current_dict = self.keyword_trie_dict
-                    reset_current_dict = True
-            elif char in current_dict:
-                # we can continue from this char
-                current_dict = current_dict[char]
-            elif curr_cost > 0:
-                next_word = self.get_next_word(sentence[idx:])
-                current_dict, cost, _ = next(
-                    self.levensthein(next_word, max_cost=curr_cost, start_node=current_dict),
-                    (self.keyword_trie_dict, 0, 0)
-                )
-                curr_cost -= cost
-                idx += len(next_word) - 1
-            else:
-                # we reset current_dict
-                current_dict = self.keyword_trie_dict
-                reset_current_dict = True
-                # skip to end of word
-                idy = idx + 1
-                while idy < sentence_len:
-                    char = sentence[idy]
-                    if char not in self.non_word_boundaries:
-                        break
-                    idy += 1
-                idx = idy
-            # if we are end of sentence and have a sequence discovered
-            if idx + 1 >= sentence_len:
-                if self._keyword in current_dict:
-                    sequence_found = current_dict[self._keyword]
-                    keywords_extracted.append((sequence_found, sequence_start_pos, sentence_len))
-            idx += 1
-            if reset_current_dict:
-                reset_current_dict = False
-                sequence_start_pos = idx
-        if span_info:
-            return keywords_extracted
-        return [value[0] for value in keywords_extracted]
+        pass
 
     def replace_keywords(self, sentence, max_cost=0):
         """Searches in the string for all keywords present in corpus.
@@ -601,134 +454,7 @@ class KeywordProcessor(object):
             >>> 'I love New York and Bay Area.'
 
         """
-        if not sentence:
-            # if sentence is empty or none just return the same.
-            return sentence
-        new_sentence = []
-        orig_sentence = sentence
-        if not self.case_sensitive:
-            sentence = sentence.lower()
-        current_word = ''
-        current_dict = self.keyword_trie_dict
-        current_white_space = ''
-        sequence_end_pos = 0
-        idx = 0
-        sentence_len = len(sentence)
-        curr_cost = max_cost
-        while idx < sentence_len:
-            char = sentence[idx]
-            # when we reach whitespace
-            if char not in self.non_word_boundaries:
-                current_word += orig_sentence[idx]
-                current_white_space = char
-                # if end is present in current_dict
-                if self._keyword in current_dict or char in current_dict:
-                    # update longest sequence found
-                    sequence_found = None
-                    longest_sequence_found = None
-                    is_longer_seq_found = False
-                    if self._keyword in current_dict:
-                        sequence_found = current_dict[self._keyword]
-                        longest_sequence_found = current_dict[self._keyword]
-                        sequence_end_pos = idx
-
-                    # re look for longest_sequence from this position
-                    if char in current_dict:
-                        current_dict_continued = current_dict[char]
-                        current_word_continued = current_word
-                        idy = idx + 1
-                        while idy < sentence_len:
-                            inner_char = sentence[idy]
-                            if inner_char not in self.non_word_boundaries and self._keyword in current_dict_continued:
-                                current_word_continued += orig_sentence[idy]
-                                # update longest sequence found
-                                current_white_space = inner_char
-                                longest_sequence_found = current_dict_continued[self._keyword]
-                                sequence_end_pos = idy
-                                is_longer_seq_found = True
-                            if inner_char in current_dict_continued:
-                                current_word_continued += orig_sentence[idy]
-                                current_dict_continued = current_dict_continued[inner_char]
-                            elif curr_cost > 0:
-                                next_word = self.get_next_word(sentence[idy:])
-                                current_dict_continued, cost, _ = next(
-                                    self.levensthein(next_word, max_cost=curr_cost, start_node=current_dict_continued),
-                                    ({}, 0, 0)
-                                )
-                                idy += len(next_word) - 1
-                                curr_cost -= cost
-                                current_word_continued += next_word  # just in case of a no match at the end
-                                if not current_dict_continued:
-                                    break
-                            else:
-                                break
-                            idy += 1
-                        else:
-                            # end of sentence reached.
-                            if self._keyword in current_dict_continued:
-                                # update longest sequence found
-                                current_white_space = ''
-                                longest_sequence_found = current_dict_continued[self._keyword]
-                                sequence_end_pos = idy
-                                is_longer_seq_found = True
-                        if is_longer_seq_found:
-                            idx = sequence_end_pos
-                            current_word = current_word_continued
-                    current_dict = self.keyword_trie_dict
-                    if longest_sequence_found:
-                        curr_cost = max_cost
-                        new_sentence.append(longest_sequence_found + current_white_space)
-                        current_word = ''
-                        current_white_space = ''
-                    else:
-                        new_sentence.append(current_word)
-                        current_word = ''
-                        current_white_space = ''
-                else:
-                    # we reset current_dict
-                    current_dict = self.keyword_trie_dict
-                    new_sentence.append(current_word)
-                    current_word = ''
-                    current_white_space = ''
-            elif char in current_dict:
-                # we can continue from this char
-                current_word += orig_sentence[idx]
-                current_dict = current_dict[char]
-            elif curr_cost > 0:
-                next_orig_word = self.get_next_word(orig_sentence[idx:])
-                next_word = next_orig_word if self.case_sensitive else str.lower(next_orig_word)
-                current_dict, cost, _ = next(
-                    self.levensthein(next_word, max_cost=curr_cost, start_node=current_dict),
-                    (self.keyword_trie_dict, 0, 0)
-                )
-                idx += len(next_word) - 1
-                curr_cost -= cost
-                current_word += next_orig_word  # just in case of a no match at the end
-            else:
-                current_word += orig_sentence[idx]
-                # we reset current_dict
-                current_dict = self.keyword_trie_dict
-                # skip to end of word
-                idy = idx + 1
-                while idy < sentence_len:
-                    char = sentence[idy]
-                    current_word += orig_sentence[idy]
-                    if char not in self.non_word_boundaries:
-                        break
-                    idy += 1
-                idx = idy
-                new_sentence.append(current_word)
-                current_word = ''
-                current_white_space = ''
-            # if we are end of sentence and have a sequence discovered
-            if idx + 1 >= sentence_len:
-                if self._keyword in current_dict:
-                    sequence_found = current_dict[self._keyword]
-                    new_sentence.append(sequence_found)
-                else:
-                    new_sentence.append(current_word)
-            idx += 1
-        return "".join(new_sentence)
+        pass
 
     def get_next_word(self, sentence):
         """
@@ -746,12 +472,7 @@ class KeywordProcessor(object):
             >>> keyword_processor.add_keyword('Big Apple')
             >>> 'Big'
         """
-        next_word = str()
-        for char in sentence:
-            if char not in self.non_word_boundaries:
-                break
-            next_word += char
-        return next_word
+        pass
 
     def levensthein(self, word, max_cost=2, start_node=None):
         """
@@ -779,29 +500,6 @@ class KeywordProcessor(object):
             >>> next(keyword_processor.levensthein('Mari', max_cost=1))
             >>> ({' ': {'B': {'l': {'a': {'n': {'c': {'_keyword_': 'Mary'}}}}}}}, 1, 5)
         """
-        start_node = start_node or self.keyword_trie_dict
-        rows = range(len(word) + 1)
-
-        for char, node in start_node.items():
-            yield from self._levenshtein_rec(char, node, word, rows, max_cost, depth=1)
+        pass
 
 
-    def _levenshtein_rec(self, char, node, word, rows, max_cost, depth=0):
-        n_columns = len(word) + 1
-        new_rows = [rows[0] + 1]
-        cost = 0
-
-        for col in range(1, n_columns):
-            insert_cost = new_rows[col - 1] + 1
-            delete_cost = rows[col] + 1
-            replace_cost = rows[col - 1] + int(word[col - 1] != char)
-            cost = min((insert_cost, delete_cost, replace_cost))
-            new_rows.append(cost)
-
-        stop_crit = isinstance(node, dict) and node.keys() & (self._white_space_chars | {self._keyword})
-        if new_rows[-1] <= max_cost and stop_crit:
-            yield node, cost, depth
-
-        elif isinstance(node, dict) and min(new_rows) <= max_cost:
-            for new_char, new_node in node.items():
-                yield from self._levenshtein_rec(new_char, new_node, word, new_rows, max_cost, depth=depth + 1)
